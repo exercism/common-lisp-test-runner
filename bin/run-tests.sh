@@ -35,12 +35,10 @@ for test_dir in tests/*; do
     for file in "${results_file_path}" "${expected_results_file_path}"; do
         sed 's/{[[:alnum:]]*}//; s/Column: [[:digit:]]*/Column: COL/' "${file}" > "${file}.cleaned"
     done
-    diff "${results_file_path}.cleaned" "${expected_results_file_path}.cleaned"
-    rm "${results_file_path}.cleaned" "${expected_results_file_path}.cleaned"
-
-    if [ $? -ne 0 ]; then
+    if ! diff "${results_file_path}.cleaned" "${expected_results_file_path}.cleaned"; then
         exit_code=1
     fi
+    rm "${results_file_path}.cleaned" "${expected_results_file_path}.cleaned"
 done
 
 exit ${exit_code}
