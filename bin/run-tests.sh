@@ -20,7 +20,14 @@ for test_dir in tests/*; do
     results_file_path="${test_dir_path}/results.json"
     expected_results_file_path="${test_dir_path}/expected_results.json"
 
-    bin/run.sh "${test_dir_name}" "${test_dir_path}" "${test_dir_path}"
+    # Remove results from any previous run so a stale file can't match
+    rm -f "${results_file_path}"
+
+    if ! bin/run.sh "${test_dir_name}" "${test_dir_path}" "${test_dir_path}"; then
+        echo "${test_dir_name}: test runner failed"
+        exit_code=1
+        continue
+    fi
 
     # OPTIONAL: Normalize the results file
     # If the results.json file contains information that changes between 
@@ -35,12 +42,10 @@ for test_dir in tests/*; do
     for file in "${results_file_path}" "${expected_results_file_path}"; do
         sed 's/{[[:alnum:]]*}//; s/Column: [[:digit:]]*/Column: COL/' "${file}" > "${file}.cleaned"
     done
-    diff "${results_file_path}.cleaned" "${expected_results_file_path}.cleaned"
-    rm "${results_file_path}.cleaned" "${expected_results_file_path}.cleaned"
-
-    if [ $? -ne 0 ]; then
+    if ! diff "${results_file_path}.cleaned" "${expected_results_file_path}.cleaned"; then
         exit_code=1
     fi
+    rm "${results_file_path}.cleaned" "${expected_results_file_path}.cleaned"
 done
 
 exit ${exit_code}
