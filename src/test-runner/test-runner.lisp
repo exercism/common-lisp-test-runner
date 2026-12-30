@@ -81,13 +81,16 @@
   (every (lambda (res) (string= "pass" (st-json:getjso "status" res)))
          results))
 
+(defun features ()
+  (st-json:jso "tests" (list "results_per_test")))
+
 (defmethod generate-report ((err error))
-  (st-json:jso "version" 2
+  (st-json:jso "features" (features)
                "status" "error"
                "message" (princ-to-string err)))
 
 (defmethod generate-report ((results list))
-  (st-json:jso "version" 2
+  (st-json:jso "features" (features)
                "status" (if (results-status results) "pass" "fail")
                "tests" results))
 
